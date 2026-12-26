@@ -66,6 +66,8 @@ pub fn parent_network(parent: &Parent) -> Option<Network> {
     match parent.alias {
         "btc" | "xbt" => Some(Network::Bitcoin),
         "tbtc4" | "txbt4" => Some(Network::Testnet4),
+        // testnet5 shares testnet4's `tb` encodings (BIP95 names no others)
+        "tbtc5" => Some(Network::Testnet4),
         _ => None,
     }
 }

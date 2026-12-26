@@ -182,7 +182,7 @@ impl Parent {
 }
 
 /// The table itself (SPEC 3.2), in the order the spec lists it.
-pub const PARENTS: [Parent; 6] = [
+pub const PARENTS: [Parent; 7] = [
     Parent {
         alias: "btc",
         network: Some("btc:mainnet"),
@@ -202,6 +202,18 @@ pub const PARENTS: [Parent; 6] = [
         pow: Pow::Sha256d,
         mainnet: false,
         genesis: Some("00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043"),
+        fork: None,
+        reserved: false,
+    },
+    // BIP95. A departure: upstream's table does not carry it yet.
+    Parent {
+        alias: "tbtc5",
+        network: Some("btc:testnet5"),
+        label: "Bitcoin testnet5",
+        family: Family::Stock,
+        pow: Pow::Sha256d,
+        mainnet: false,
+        genesis: Some("00000000000008c1637e7d3252dc1c333d4546fd6fff6a474b200d674a91d497"),
         fork: None,
         reserved: false,
     },

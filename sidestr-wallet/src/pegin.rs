@@ -79,6 +79,8 @@ pub fn parent_network(parent: &Parent) -> Option<Network> {
     match parent.alias {
         "btc" | "xbt" => Some(Network::Bitcoin),
         "tbtc4" | "txbt4" => Some(Network::Testnet4),
+        // testnet5 shares testnet4's `tb` encodings (BIP95 names no others)
+        "tbtc5" => Some(Network::Testnet4),
         _ => None,
     }
 }
@@ -430,6 +432,17 @@ mod tests {
     use super::*;
     use sidestr_core::marker::{parse_checkpoint, parse_pegout_marker};
     use sidestr_core::parents::resolve_parent;
+
+    #[test]
+    fn every_live_parent_has_an_address_network() {
+        for p in sidestr_core::parents::PARENTS {
+            assert_eq!(parent_network(&p).is_none(), p.reserved, "{}", p.alias);
+        }
+        let t5 = sidestr_core::parents::resolve_parent("btc:testnet5").unwrap();
+        assert_eq!(t5.alias, "tbtc5");
+        assert_eq!(parent_network(t5), Some(Network::Testnet4));
+        assert_eq!(t5.coinbase_maturity(), 100);
+    }
 
     #[test]
     fn networks_and_records() {
