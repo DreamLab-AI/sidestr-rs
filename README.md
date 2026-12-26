@@ -23,6 +23,8 @@ its identity already has, and sign the event that carries each payment.
 
 > **Experimental chain software.** The documented estate example is `sidestr:dreamlab` beside Bitcoin testnet4. This README does not establish a production financial service. The unpublished Liquid adapter targets a different network; its presence is not evidence of a funded reserve or an active bridge.
 
+**Build a wallet or a chain client.** Read a chain definition, validate headers and follow tip announcements over Nostr. Wallet and Hitch channel libraries let applications prepare payments, while the consensus crates let a separate verifier check the chain rules.
+
 ## Quick start
 
 For a library consumer, begin with [`sidestr-core`](sidestr-core) for validation, [`sidestr-wallet`](sidestr-wallet) for transaction construction or [`sidestr-agent`](sidestr-agent) for an agent-facing wallet.
