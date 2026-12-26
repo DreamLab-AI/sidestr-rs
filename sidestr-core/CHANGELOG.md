@@ -2,6 +2,27 @@
 
 All notable changes to `sidestr-core`. The crate follows semantic versioning.
 
+## 0.4.4 (2026-12-26)
+
+### Added: Bitcoin testnet5 as a parent, a recorded departure
+
+- `parents::PARENTS` gains `tbtc5` (`btc:testnet5`, BIP 95): stock headers,
+  SHA-256d, not mainnet, coinbases mature at 100, genesis
+  `00000000000008c1637e7d3252dc1c333d4546fd6fff6a474b200d674a91d497` as
+  BIP 95 gives it. Upstream's table (`siding/lib/parents.mjs`) does not
+  carry testnet5, so siding refuses a document that names it.
+- `parent::parent_network` answers `Network::Testnet4` for `tbtc5`:
+  testnet5 keeps the `tb` address prefix and testnet version bytes. An
+  address therefore cannot tell the two networks apart; the genesis can.
+- `PARENTS` is now `[Parent; 7]`, a change to a public constant's type:
+  code that names the array's length in a type needs the new one. `tbtc5`
+  is the last row, so the six rows before it keep their indices.
+- Tests: `parents::tests::testnet5_is_the_last_row`, and in
+  `tests/nested_parent.rs` a case that holds `parents.mjs` to refusing
+  `tbtc5` (run with `SIDESTR_SIDING`).
+- The "unknown parent" message still lists upstream's six aliases, so that
+  it stays identical to siding's.
+
 ## 0.4.2 (2026-10-03)
 
 ### Added: a sidestr chain as a parent (SPEC 3.1), a recorded departure

@@ -150,3 +150,20 @@ fn parents_mjs_at_e8deb63_refuses_the_hash_resolve_parent_with_accepts() {
         }
     }
 }
+
+/// The other departure in the table: Bitcoin testnet5 (BIP 95, `tbtc5`),
+/// which this port carries and the reference does not.
+#[test]
+fn testnet5_resolves_here_and_parents_mjs_refuses_it() {
+    for id in ["tbtc5", "btc:testnet5"] {
+        assert_eq!(resolve_parent(id).unwrap().alias, "tbtc5", "{id}");
+    }
+    let Ok(siding_dir) = std::env::var("SIDESTR_SIDING") else {
+        eprintln!("skipped the parents.mjs oracle: set SIDESTR_SIDING");
+        return;
+    };
+    let inputs = ["tbtc5", "btc:testnet5"].map(String::from);
+    for (id, js) in inputs.iter().zip(&reference(&siding_dir, &inputs)) {
+        assert_eq!(js["ok"], false, "{id}: {js}");
+    }
+}

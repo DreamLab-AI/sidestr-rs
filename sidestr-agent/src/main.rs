@@ -209,7 +209,8 @@ enum Cmd {
         /// Skip the explorer: the relays only.
         #[arg(long)]
         no_explorer: bool,
-        /// Another explorer API base (Esplora `POST /tx`); the parent's public one by default.
+        /// Another explorer API base (Esplora `POST /tx`); the parent's public one by
+        /// default, where one is known (none is beside `tbtc5`).
         #[arg(long, conflicts_with = "no_explorer")]
         explorer: Option<String>,
         /// Print the kind-23503 event and deliver nothing.
@@ -603,6 +604,8 @@ async fn run(cli: &Cli) -> Result<serde_json::Value, Box<dyn std::error::Error>>
                     }
                     Err(e) => note = Some(format!("the parent explorer did not answer: {e}")),
                 }
+            } else if api.is_none() && !*no_explorer && !*dry_run {
+                note = Some("no public explorer is known for this chain's parent".to_string());
             }
             // the parent transaction authorises itself: any key signs the event
             let mut secret = [0u8; 32];
