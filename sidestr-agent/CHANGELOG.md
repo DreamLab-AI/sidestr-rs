@@ -2,6 +2,31 @@
 
 All notable changes to `sidestr-agent`. The crate follows semantic versioning.
 
+## 0.6.1 (2026-12-26)
+
+### Added: chains beside Bitcoin testnet5
+
+- A chain document may name `tbtc5` as its parent (`sidestr-core` 0.4.4,
+  `sidestr-wallet` 0.5.4).
+
+### Fixed
+
+- `parent_explorer_api` no longer answers a testnet4 explorer for every
+  parent off mainnet. It answers `/testnet4` beside `tbtc4` and `txbt4`
+  only, and `None` beside `tbtc5`, for which no public explorer is known.
+  `publish-parent` beside `tbtc5` therefore goes to the relays alone
+  unless `--explorer` names one, and says that no public explorer is
+  known. Version 0.6.0 built against `sidestr-core` 0.4.4 accepts a
+  `tbtc5` document and still posts to the testnet4 explorer: use 0.6.1
+  beside `tbtc5`.
+- Hitch: the followed chain's genesis is pinned to the document's
+  `genesisHash`, when the document has one, so a source serving another
+  chain under the same id is refused (in `main` since 0.6.0, first
+  released here).
+- Hitch: a source whose index the follower refuses falls through to the
+  next source, as a refused tail already did, instead of ending the
+  refresh before the mirror is tried.
+
 ## 0.6.0 (2026-10-03)
 
 ### Added: the Hitch host (stream S2, TODO N-10)

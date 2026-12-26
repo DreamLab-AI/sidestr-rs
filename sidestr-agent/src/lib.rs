@@ -888,18 +888,42 @@ pub async fn fetch_announced_peg_script(
 /// The public explorer API a wallet with no node broadcasts a parent
 /// transaction to, per parent (the JS wallet's `parentApi`): mempool.guide
 /// beside a BLAKE2b parent, mempool.space beside stock Bitcoin, `/testnet4`
-/// off mainnet; `None` for a parent the table does not know.
+/// beside `tbtc4` and `txbt4`; `None` for a parent the table does not know,
+/// and for `tbtc5`: no public explorer is known to serve testnet5, and its
+/// transactions must never be posted to a testnet4 one. Beside `tbtc5` the
+/// caller names an explorer or a node itself.
+///
+/// ```
+/// use sidestr_agent::parent_explorer_api;
+/// use sidestr_core::document::ChainDocument;
+///
+/// let on = |parent: &str| {
+///     let doc = ChainDocument::from_json(&format!(
+///         r#"{{"id":"sidestr:x","name":"x","parent":"{parent}",
+///         "challenge":"5120c95b519579bda3b5e29f5dca4a0b8f9f1d04d1979d2e4c3a33483a6b34b61d88",
+///         "powLimit":"7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","addressPrefix":"ex",
+///         "genesisTime":1790000000,"refundBlocks":10000,"pegs":[]}}"#
+///     ))
+///     .unwrap();
+///     parent_explorer_api(&doc)
+/// };
+/// assert_eq!(on("tbtc4").as_deref(), Some("https://mempool.space/testnet4/api"));
+/// assert_eq!(on("btc").as_deref(), Some("https://mempool.space/api"));
+/// assert_eq!(on("tbtc5"), None);
+/// ```
 pub fn parent_explorer_api(chain: &ChainDocument) -> Option<String> {
     let p = chain.parent().ok()?;
     let host = match p.family {
         sidestr_core::parents::Family::Blake2b => "https://mempool.guide",
         sidestr_core::parents::Family::Stock => "https://mempool.space",
     };
-    Some(if p.mainnet {
-        format!("{host}/api")
+    if p.mainnet {
+        Some(format!("{host}/api"))
+    } else if matches!(p.alias, "tbtc4" | "txbt4") {
+        Some(format!("{host}/testnet4/api"))
     } else {
-        format!("{host}/testnet4/api")
-    })
+        None
+    }
 }
 
 /// What to tell a person whose parent transaction a node or explorer refused

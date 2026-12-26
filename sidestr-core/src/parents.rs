@@ -181,7 +181,8 @@ impl Parent {
     }
 }
 
-/// The table itself (SPEC 3.2), in the order the spec lists it.
+/// The table itself (SPEC 3.2), in the order the spec lists it, and after it
+/// this port's one addition: `tbtc5`, Bitcoin testnet5 (BIP 95).
 pub const PARENTS: [Parent; 7] = [
     Parent {
         alias: "btc",
@@ -202,18 +203,6 @@ pub const PARENTS: [Parent; 7] = [
         pow: Pow::Sha256d,
         mainnet: false,
         genesis: Some("00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043"),
-        fork: None,
-        reserved: false,
-    },
-    // BIP95. A departure: upstream's table does not carry it yet.
-    Parent {
-        alias: "tbtc5",
-        network: Some("btc:testnet5"),
-        label: "Bitcoin testnet5",
-        family: Family::Stock,
-        pow: Pow::Sha256d,
-        mainnet: false,
-        genesis: Some("00000000000008c1637e7d3252dc1c333d4546fd6fff6a474b200d674a91d497"),
         fork: None,
         reserved: false,
     },
@@ -266,6 +255,19 @@ pub const PARENTS: [Parent; 7] = [
         genesis: None,
         fork: None,
         reserved: true,
+    },
+    // BIP 95. A departure: upstream's table does not carry it. It is the
+    // last row, so that the six rows before it keep the places they had.
+    Parent {
+        alias: "tbtc5",
+        network: Some("btc:testnet5"),
+        label: "Bitcoin testnet5",
+        family: Family::Stock,
+        pow: Pow::Sha256d,
+        mainnet: false,
+        genesis: Some("00000000000008c1637e7d3252dc1c333d4546fd6fff6a474b200d674a91d497"),
+        fork: None,
+        reserved: false,
     },
 ];
 
@@ -460,6 +462,28 @@ where
 mod tests {
     use super::*;
 
+    // This port's addition (BIP 95): the row, its long id, and that it sits
+    // after upstream's six, whose places are unchanged.
+    #[test]
+    fn testnet5_is_the_last_row() {
+        let p = resolve_parent("tbtc5").unwrap();
+        assert_eq!(p.network, Some("btc:testnet5"));
+        assert_eq!(resolve_parent("btc:testnet5").unwrap().alias, "tbtc5");
+        assert_eq!(parent_alias("btc:testnet5"), Some("tbtc5"));
+        assert_eq!((p.family, p.pow), (Family::Stock, Pow::Sha256d));
+        assert!(!p.mainnet && !p.reserved && p.fork.is_none());
+        assert_eq!(
+            p.genesis,
+            Some("00000000000008c1637e7d3252dc1c333d4546fd6fff6a474b200d674a91d497")
+        );
+        assert!(!is_blake2b("tbtc5").unwrap());
+        let aliases: Vec<&str> = PARENTS.iter().map(|p| p.alias).collect();
+        assert_eq!(
+            aliases,
+            ["btc", "tbtc4", "xbt", "txbt4", "ltc", "vtc", "tbtc5"]
+        );
+    }
+
     // siding/test/parents-test.mjs
     #[test]
     fn table() {
@@ -617,7 +641,7 @@ mod tests {
         // a coin that is not a reward is spendable when confirmed; a tip below the coin is not
         assert!(txbt4.is_mature(152_079, false, 152_079));
         assert!(!txbt4.is_mature(152_079, true, 152_000));
-        for alias in ["btc", "tbtc4", "xbt"] {
+        for alias in ["btc", "tbtc4", "tbtc5", "xbt"] {
             let p = resolve_parent(alias).unwrap();
             assert_eq!(p.coinbase_maturity(), 100, "{alias}");
             assert!(p.is_mature(100, true, 199) && !p.is_mature(100, true, 198));

@@ -2,6 +2,16 @@
 
 All notable changes to `sidestr-wallet`. The crate follows semantic versioning.
 
+## 0.5.4 (2026-12-26)
+
+### Added: peg-ins beside Bitcoin testnet5
+
+- `pegin::parent_network` answers `Network::Testnet4` for `tbtc5`
+  (`sidestr-core` 0.4.4): testnet5 keeps testnet4's address encodings.
+  A test holds every parent in the table that is not reserved to having
+  an address network.
+- Needs `sidestr-core` 0.4.4.
+
 ## 0.5.3 (2026-10-03)
 
 ### Tests
