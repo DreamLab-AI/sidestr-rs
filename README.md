@@ -25,12 +25,18 @@ its identity already has, and sign the event that carries each payment.
 
 **Build a wallet or a chain client.** Read a chain definition, validate headers and follow tip announcements over Nostr. Wallet and Hitch channel libraries let applications prepare payments, while the consensus crates let a separate verifier check the chain rules.
 
+## Follow a block without running a producer
+
+Choose the [Bitcoin testnet4 mirror](https://github.com/DreamLab-AI/sidestr-dreamlab) or the [BLAKE2b testnet4 mirror](https://github.com/DreamLab-AI/sidestr-dreamlab-txbt4). Keep the chain document, index and block data from one revision. Match the network before looking up a height. Use the consensus library to check the block against that chain’s rules.
+
+A Nostr tip announcement tells a client what to fetch. The mirror supplies bytes. The verifier decides whether to accept them. Only the wallet path needs to prepare a spend.
+
 ## Quick start
 
 For a library consumer, begin with [`sidestr-core`](sidestr-core) for validation, [`sidestr-wallet`](sidestr-wallet) for transaction construction or [`sidestr-agent`](sidestr-agent) for an agent-facing wallet.
 
 ```sh
-cargo install sidestr-agent --version 0.6.0
+cargo install sidestr-agent --version 0.6.1
 sidestr-agent --help
 
 # Offline: display the address of this public x-only key, with a chosen prefix.
@@ -96,6 +102,10 @@ Dependencies remain acyclic. `sidestr-hitch` depends on `sidestr-core`;
 the channel crate does not enter the consensus core. `sidestr-core` never
 depends on `sidestr-header`, nor on the EVM: revm and alloy stay in
 `sidestr-evm`.
+
+### Parent network support
+
+Testnet5 support landed in [the parent network change](https://github.com/DreamLab-AI/sidestr-rs/pull/8) with `sidestr-core` 0.4.4, `sidestr-wallet` 0.5.4 and `sidestr-agent` 0.6.1. Both DreamLab mirrors above still describe testnet4 parents. Select the network from the chain document.
 
 ## Working status
 
@@ -242,7 +252,7 @@ The recorded **`sidestr:dreamlab`** instance uses Bitcoin testnet4 (`tbtc4`):
 - mirror: <https://dreamlab-ai.github.io/sidestr-dreamlab>, holding
   `chain.json`, `blocks.dat` and `blocks.json`.
 
-The repository’s deployment record assigns the instance to Agentbox with the upstream JavaScript `siding` producer. No live service probe was made for this README refresh. The Rust workspace is the validated library component;
+The historical deployment record assigned the instance to Agentbox with the upstream JavaScript `siding` producer. No live service probe was made for this README refresh. The Rust workspace is the validated library component;
 deploying a Rust producer for this chain remains separate work.
 
 On 2026-09-23 it ran its first full economic loop:
@@ -265,7 +275,7 @@ sidestr-rs supplies optional economic protocol libraries. Identity, runtime poli
 - [**VisionClaw**](https://github.com/DreamLab-AI/VisionClaw): a knowledge
   graph engine with immersive 3D and XR and embodied agent swarms. It is the
   flagship.
-- [**agentbox**](https://github.com/DreamLab-AI/agentbox): a sovereign agent
+- **Agentbox** was the original agent
   container with `did:nostr` identities. These crates were developed there.
   The `ADR-`, `PRD-` and `DDD-` numbers in the crate docs refer to its
   decision ledger.
