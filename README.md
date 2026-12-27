@@ -1,35 +1,22 @@
+<div align="center">
+
 # sidestr-rs
 
-**Rust protocol, wallet and channel libraries for sidestr sidechains, ported from Melvin Carvalho’s reference implementation.**
+### Rust protocol, wallet, channel and trust-ledger libraries for Bitcoin-anchored sidechains
 
-[Start](#quick-start) · [Architecture](#how-the-pieces-fit) · [Crates](#crates) · [Status](#working-status) · [Oracle checks](#what-is-proven-against-the-reference) · [Contributing](CONTRIBUTING.md)
+**Rust** · **AGPL-3.0-only** (`webledgers-teller`: AGPL-3.0+) · **SPEC 0.0.5** · **Bitcoin + Nostr (`did:nostr`)**
 
-[sidestr](https://github.com/sidestr/spec) is a protocol for **user-activated
-sidechains beside a Bitcoin-family parent**. A chain is a JSON document. Its
-blocks carry a BIP-325 signed challenge instead of proof of work. Coins enter
-by a peg-in on the parent and leave by a burn the peg holders pay. Nostr
-relays carry the chain's transactions and its tip announcements.
+[Quick start](#quick-start) · [Architecture](#how-the-pieces-fit) · [Crates](#crates) · [Oracle checks](#what-is-proven-against-the-reference) · [Estate chain](#estate-chain-and-activation) · [VisionFlow](#where-it-sits-in-visionflow) · [Status](#working-status)
 
-Melvin Carvalho designed the protocol and the reference implementation this
-repository ports (**siding**, with the `bitcoin-desktop/schema` kernel and
-`bitcoin-blake/blaketestnode` it loads). This repository is a Rust port of
-them. Where it adds something, it says so.
+</div>
 
-In a sidestr chain the output key of a taproot coin is a 32-byte x-only
-secp256k1 key, and so is a Nostr identity. So an agent that holds a
-`did:nostr` key holds a wallet. It can be paid by `npub`, spend with the key
-its identity already has, and sign the event that carries each payment.
-[`sidestr-agent`](sidestr-agent) is that wallet.
+[sidestr](https://github.com/sidestr/spec) is a protocol for **user-activated sidechains beside a Bitcoin-family parent**. A chain is a JSON document whose blocks carry BIP-325 signed challenges instead of proof of work, with peg-ins on the parent chain, peg-outs by burn, and Nostr relays carrying transactions and tip announcements.
 
-> **Experimental chain software.** The documented estate example is `sidestr:dreamlab` beside Bitcoin testnet4. This README does not establish a production financial service. The unpublished Liquid adapter targets a different network; its presence is not evidence of a funded reserve or an active bridge.
+Within the [VisionFlow](https://github.com/DreamLab-AI/VisionFlow) ecosystem, `sidestr-rs` provides the global trust ledger and value transfer capabilities that let agents and services settle payments, verify chain state, and open Hitch channels using the exact same `did:nostr` secp256k1 identity they already hold.
 
-**Build a wallet or a chain client.** Read a chain definition, validate headers and follow tip announcements over Nostr. Wallet and Hitch channel libraries let applications prepare payments, while the consensus crates let a separate verifier check the chain rules.
+Melvin Carvalho designed the protocol and reference implementation (**siding**, `bitcoin-desktop/schema` and `bitcoin-blake/blaketestnode`). This repository is a clean Rust port verified byte-for-byte against the reference oracles; [`sidestr-agent`](sidestr-agent) turns any `did:nostr` key into a wallet that can receive by `npub`, spend, and sign payment events.
 
-## Follow a block without running a producer
-
-Choose the [Bitcoin testnet4 mirror](https://github.com/DreamLab-AI/sidestr-dreamlab) or the [BLAKE2b testnet4 mirror](https://github.com/DreamLab-AI/sidestr-dreamlab-txbt4). Keep the chain document, index and block data from one revision. Match the network before looking up a height. Use the consensus library to check the block against that chain’s rules.
-
-A Nostr tip announcement tells a client what to fetch. The mirror supplies bytes. The verifier decides whether to accept them. Only the wallet path needs to prepare a spend.
+> **Experimental chain software.** The estate chain `sidestr:dreamlab` runs beside Bitcoin testnet4; this repository provides validated protocol libraries rather than a commercial financial service. The unpublished Liquid reserve adapter targets a separate test architecture.
 
 ## Quick start
 
@@ -268,27 +255,16 @@ Earlier evidence also records an isolated BLAKE2b parent-node pair. That is stag
 
 ## Where it sits in VisionFlow
 
-sidestr-rs supplies optional economic protocol libraries. Identity, runtime policy, storage and knowledge grounding belong to their respective products:
+`sidestr-rs` provides optional global trust ledger, sidechain settlement and payment-channel libraries across the [VisionFlow](https://github.com/DreamLab-AI/VisionFlow) ecosystem:
 
-- [**VisionFlow**](https://visionflow.info): the ecosystem these components
-  make up.
-- [**VisionClaw**](https://github.com/DreamLab-AI/VisionClaw): a knowledge
-  graph engine with immersive 3D and XR and embodied agent swarms. It is the
-  flagship.
-- **Agentbox** was the original agent
-  container with `did:nostr` identities. These crates were developed there.
-  The `ADR-`, `PRD-` and `DDD-` numbers in the crate docs refer to its
-  decision ledger.
-- [**solid-pod-rs**](https://github.com/DreamLab-AI/solid-pod-rs): a
-  Rust-native Solid pod server (LDP, WAC, NIP-98).
-- [**nostr-rust-forum**](https://github.com/DreamLab-AI/nostr-rust-forum): a
-  decentralised Nostr forum, all Rust.
-- [**loom**](https://github.com/DreamLab-AI/loom): the ontology node and
-  model façade.
-- [**knowledgeGraph**](https://github.com/DreamLab-AI/knowledgeGraph): the
-  public ontology frontend.
-- [**dreamlab-ai-website**](https://github.com/DreamLab-AI/dreamlab-ai-website):
-  the dreamlab website.
+| Sibling | Relationship |
+|---|---|
+| [VisionFlow](https://github.com/DreamLab-AI/VisionFlow) | Ecosystem canon, compatibility matrix and cross-repo diagrams |
+| [sidestr-dreamlab](https://github.com/DreamLab-AI/sidestr-dreamlab) & [sidestr-dreamlab-txbt4](https://github.com/DreamLab-AI/sidestr-dreamlab-txbt4) | Public GitHub Pages chain mirrors (`chain.json`, `blocks.dat`, `blocks.json`) for Bitcoin testnet4 and BLAKE2b testnet4 |
+| `sidestr-estate` *(private)* | Live chain-producer, mirror and multi-organisation co-signing operations |
+| [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) (`0.5.0-alpha.30`) | Shares taproot / `did:nostr` foundations with HTTP-402 pod payments and `block-trails` provenance anchoring |
+| [Stratum](https://github.com/DreamLab-AI/stratum) (`0.1.0-alpha.31`) | Sovereign agent runtime (replaced retired `agentbox`, where `sidestr-rs` originated) hosting `did:nostr` member identities and optional payment consumers |
+| [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) (`1.0.0-beta.29`) & [VisionClaw](https://github.com/DreamLab-AI/VisionClaw) | Community/governance surfaces and spatial knowledge application sharing the `did:nostr` identity spine |
 
 ## Architecture decisions
 
