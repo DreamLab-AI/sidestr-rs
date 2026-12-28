@@ -49,3 +49,14 @@ At `bcbe30b209f8b5703c614bfa832683ad9094ab33`, both manifests set
 depends on the published crates. Tests cover canonical ordering, duplicate
 credit refusal, signature verification, Liquid finality and registry matching.
 Repository evidence records the reserve as unfunded and inactive.
+
+> Note 2026-12-28: read at `a11ebaa6` for an external review; nothing was built or run, and no status changes. Decision
+> 2 gives the Liquid adapter "finality", and `sidestr-reserve` asks an adapter for credits "confirmed to the chain
+> document's `bridgeConfirmations`, or solidified" (`sidestr-reserve/src/lib.rs:27-29`, `sidestr-reserve/README.md:59`).
+> The adapter has no depth: `credits` counts an output confirmed at or below the snapshot's tip
+> (`sidestr-bridge-liquid/src/attest.rs:107`, `h <= state.tip.height`), so one confirmation is enough, an output in the
+> tip block included. `bridgeConfirmations` is in no code or chain document in this repository, only in those two
+> sentences. The tests named above as covering Liquid finality cover unconfirmed outputs and outputs above the tip
+> (`sidestr-bridge-liquid/tests/offline.rs:217-220`), not a depth. Open, and of no effect while the reserve is unfunded
+> and no bridge rule consumes the attestation (decision 4). Suggested before either changes: give `credits` a depth and
+> the chain document the field. The value is the owner's decision; this note suggests none.
